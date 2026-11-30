@@ -168,10 +168,11 @@ function FeaturedCarousel({ events }) {
           <button
             key={i}
             onClick={() => scrollTo(i)}
-            className={`transition-all rounded-full ${i === selectedIndex
+            className={`transition-all rounded-full ${
+              i === selectedIndex
                 ? "w-6 h-2 bg-[#E65100]"
                 : "w-2 h-2 bg-white/50 hover:bg-white/80"
-              }`}
+            }`}
           />
         ))}
       </div>

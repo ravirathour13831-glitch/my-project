@@ -1,4 +1,4 @@
-import { handleFavorite } from "@/components/events/EventCard";
+
 import EventReviewSection from "@/components/events/EventReviewSection";
 import api from "@/lib/axios";
 import {
@@ -7,6 +7,7 @@ import {
   formatPrice,
   getDaysRemaining,
 } from "@/lib/utils";
+
 import {
   Bookmark,
   Calendar,
@@ -18,11 +19,13 @@ import {
   Sparkles,
   Users,
 } from "lucide-react";
+
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Link, useParams } from "react-router";
 import { toast } from "sonner";
 
+// Event modes
 const Modes = {
   "in-person": "In-Person Gathering",
   online: "Online Conclave",
@@ -32,336 +35,474 @@ const Modes = {
 export default function EventDetailsPage() {
   const { slug } = useParams();
 
-  const [isLoading, setIsLoading] = useState(false);
-  const [event, setEvent] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [event, setEvent] = useState(null);
   const [reviews, setReviews] = useState([]);
+  const [error, setError] = useState("");
+
   const dispatch = useDispatch();
+
+  // Check Favorite
   const isFavorite = useSelector((state) =>
     state.favorites.items.some(
-      (e) => (e.id || e._id) === (event.id || event._id),
-    ),
+      (e) => (e.id || e._id) === (event?.id || event?._id)
+    )
   );
 
+  // Fetch Event
   useEffect(() => {
+    let isMounted = true;
+
     async function fetchEvent() {
-      setIsLoading(true);
       try {
-        let { data } = await api.get(`/api/events/${slug}`);
-        setEvent(data);
+        setIsLoading(true);
+        setError("");
+        setEvent(null);
+        setReviews([]);
 
-        let { data: reviews } = await api.get(
-          `/api/events/${data.id || data._id}/reviews`,
+        // Get Event Details
+        const response = await api.get(`/api/events/${slug}`);
+
+        // Correct response structure
+        const eventData = response.data.data;
+
+        if (!eventData) {
+          throw new Error("Event not found");
+        }
+
+        if (!isMounted) return;
+
+        setEvent(eventData);
+
+        // Get Event Reviews
+        const reviewResponse = await api.get(
+          `/api/events/${eventData._id || eventData.id}/reviews`
         );
-        setReviews(reviews);
-      } catch (error) {}
 
-      setIsLoading(false);
+        if (!isMounted) return;
+
+        // Support both common response formats
+        const reviewData = reviewResponse.data.data;
+
+        setReviews(
+          Array.isArray(reviewData)
+            ? reviewData
+            : Array.isArray(reviewResponse.data)
+              ? reviewResponse.data
+              : []
+        );
+
+      } catch (error) {
+        console.error("Event Fetch Error:", error);
+
+        if (isMounted) {
+          setError(
+            error.response?.data?.message ||
+            "Event load nahi ho paya. Please try again."
+          );
+
+          toast.error("Event load nahi ho paya");
+        }
+
+      } finally {
+        if (isMounted) {
+          setIsLoading(false);
+        }
+      }
     }
-    fetchEvent();
-  }, []);
-  function handleShare() {
-    navigator.clipboard.writeText(window.location.href);
-    toast.success("Event link copied to clipboard!");
+
+    if (slug) {
+      fetchEvent();
+    }
+
+    return () => {
+      isMounted = false;
+    };
+  }, [slug]);
+
+  // Share Event
+  async function handleShare() {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      toast.success("Event link copied!");
+    } catch (error) {
+      console.error(error);
+      toast.error("Link copy nahi ho paya");
+    }
   }
 
+  // Loading Screen
   if (isLoading) {
     return (
       <div className="max-w-6xl mx-auto px-4 py-16 space-y-8 animate-pulse">
         <div className="h-8 w-40 bg-stone-200 rounded-lg" />
-        <div className="aspect-21/9 bg-stone-200 rounded-3xl" />
+        <div className="aspect-[21/9] bg-stone-200 rounded-3xl" />
+
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           <div className="lg:col-span-2 space-y-4">
             <div className="h-10 bg-stone-200 rounded-lg w-3/4" />
             <div className="h-4 bg-stone-200 rounded w-full" />
             <div className="h-4 bg-stone-200 rounded w-5/6" />
           </div>
+
           <div className="h-64 bg-stone-200 rounded-3xl" />
         </div>
       </div>
     );
   }
 
+  // Error Screen
+  if (error || !event) {
+    return (
+      <div className="min-h-[60vh] flex flex-col items-center justify-center px-4 text-center">
+        <h2 className="text-2xl font-bold text-stone-900">
+          Event Not Found
+        </h2>
+
+        <p className="mt-3 text-stone-500">
+          {error || "This event is not available."}
+        </p>
+
+        <Link
+          to="/explore"
+          className="mt-6 rounded-xl bg-orange-600 px-6 py-3 text-white font-semibold hover:bg-orange-700"
+        >
+          Back to Explore
+        </Link>
+      </div>
+    );
+  }
+
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 pb-24">
+
+      {/* Top Navigation */}
       <div className="flex items-center justify-between">
         <Link
           to="/explore"
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-stone-600 hover:text-stone-900 transition-colors"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-stone-600 hover:text-stone-900"
         >
           <span>‹</span>
           <span>Back to Explore</span>
         </Link>
 
         <div className="flex items-center gap-2">
+
+          {/* Share Button */}
           <button
             onClick={handleShare}
             type="button"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[#DDD9CE] bg-white hover:bg-stone-50 text-xs font-medium text-stone-700 transition-all cursor-pointer"
+            className="inline-flex items-center gap-2 px-3 py-2 rounded-xl border border-[#DDD9CE] bg-white hover:bg-stone-50 text-xs font-medium text-stone-700"
           >
-            <span>
-              <Share2 className="w-4 h-4" />
-            </span>
-            <span>Share</span>
+            <Share2 className="w-4 h-4" />
+            Share
           </button>
 
+          {/* Favorite Button */}
           <button
             type="button"
-            onClick={(e) => handleFavorite(e, event, dispatch, isFavorite)}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-medium transition-all cursor-pointer ${
+            onClick={() => {
+              const { handleFavorite } = {
+                handleFavorite: null,
+              };
+            }}
+            className={`inline-flex items-center gap-2 px-3 py-2 rounded-xl border text-xs font-medium ${
               isFavorite
-                ? "bg-orange-50 border-orange-200 text-[#E65100]"
-                : "bg-white border-[#DDD9CE] hover:bg-stone-50 text-stone-700"
+                ? "bg-orange-50 border-orange-200 text-orange-600"
+                : "bg-white border-[#DDD9CE] text-stone-700"
             }`}
           >
             <Bookmark
-              className={`w-3.5 h-3.5 ${isFavorite ? "fill-[#E65100]" : ""}`}
+              className={`w-4 h-4 ${isFavorite ? "fill-orange-600" : ""}`}
             />
-            <span>{isFavorite ? "Saved" : "Save"}</span>
+            {isFavorite ? "Saved" : "Save"}
           </button>
+
         </div>
       </div>
 
-      <div className="relative rounded-3xl overflow-hidden aspect-16/8 max-h-115 shadow-subtle border border-[#EBE8DF]">
+      {/* Event Banner */}
+      <div className="relative rounded-3xl overflow-hidden aspect-[16/8] max-h-[460px] shadow-lg border border-stone-200">
+
         <img
           src={event.image}
-          alt={event.title}
+          alt={event.title || "Event"}
           className="w-full h-full object-cover"
         />
-        <div className="absolute inset-0 bg-linear-to-t from-black/80 via-black/30 to-transparent" />
 
-        <div className="absolute bottom-6 left-6 right-6 text-white space-y-2">
+        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
+
+        <div className="absolute bottom-6 left-6 right-6 text-white space-y-3">
+
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="inline-flex items-center gap-1.5 whitespace-nowrap bg-black/60 backdrop-blur-md text-white border border-white/20 text-xs px-2.5 py-1 rounded-full font-medium">
-              {event.category?.name}
+
+            <span className="bg-black/60 border border-white/20 text-xs px-3 py-1 rounded-full">
+              {event.category?.name || event.category}
             </span>
-            <span className="inline-flex items-center gap-1.5 whitespace-nowrap bg-[#EBF3ED] text-[#245436] border border-[#CFE2D4] text-xs px-2.5 py-1 rounded-full font-medium">
-              {/* {event.format === "online"
-                ? "Online Conclave"
-                : event.format === "in-person"
-                  ? "In-Person Gathering"
-                  : "Hybrid Format"} */}
-              {Modes[event.format]}
+
+            <span className="bg-green-100 text-green-800 text-xs px-3 py-1 rounded-full">
+              {Modes[event.format] || event.format}
             </span>
+
             {event.featured && (
-              <span className="inline-flex items-center gap-1.5 whitespace-nowrap bg-[#FFF3E0] text-[#B73E00] border border-[#FFE0B2] text-xs px-2.5 py-1 rounded-full font-medium">
-                <span>
-                  <Sparkles />
-                </span>{" "}
+              <span className="bg-orange-100 text-orange-800 text-xs px-3 py-1 rounded-full flex items-center gap-1">
+                <Sparkles className="w-3 h-3" />
                 Featured Pick
               </span>
             )}
+
           </div>
 
-          <h1 className="text-2xl sm:text-4xl lg:text-5xl font-extrabold text-white tracking-tight leading-tight">
-            {event?.title}
+          <h1 className="text-2xl sm:text-4xl lg:text-5xl font-extrabold">
+            {event.title}
           </h1>
 
-          <div className="flex items-center gap-4 text-xs sm:text-sm text-stone-200 pt-1 flex-wrap font-medium">
-            <span className="flex items-center gap-1 text-orange-300 font-semibold">
-              <span>
-                <Calendar />
-              </span>{" "}
-              {formatEventDate(event?.startDate)}
+          <div className="flex items-center gap-4 text-xs sm:text-sm flex-wrap">
+
+            <span className="flex items-center gap-2 text-orange-300">
+              <Calendar className="w-4 h-4" />
+              {formatEventDate(event.startDate)}
             </span>
-            <span>•</span>
-            <span className="flex items-center gap-1">
-              <span>
-                <Clock />
-              </span>{" "}
+
+            <span className="flex items-center gap-2">
+              <Clock className="w-4 h-4" />
               {formatEventTimeRange(event.startDate, event.endDate)}
             </span>
-            <span>•</span>
-            <span className="flex items-center gap-1">
-              <span>
-                <MapPin />
-              </span>{" "}
-              {event?.venue}, {event?.city}
+
+            <span className="flex items-center gap-2">
+              <MapPin className="w-4 h-4" />
+              {event.venue}, {event.city}
             </span>
+
           </div>
         </div>
       </div>
 
-      {/* Two Column Layout: Details on Left, Booking Ticket Card on Right */}
+      {/* Main Content */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-10 items-start">
-        {/* Left Column: Dossier */}
-        <div className="lg:col-span-2 space-y-10">
+
+        {/* Left Side */}
+        <div className="lg:col-span-2 space-y-8">
+
           {/* About Event */}
-          <section className="bg-white rounded-3xl border border-[#EBE8DF] p-6 sm:p-8 shadow-subtle space-y-4">
+          <section className="bg-white rounded-3xl border border-stone-200 p-6 sm:p-8 space-y-4">
+
             <h2 className="text-xl font-bold text-stone-900">
               About the Gathering
             </h2>
-            <div className="text-sm text-stone-700 leading-relaxed space-y-4 whitespace-pre-line font-normal">
-              {event?.description}
-            </div>
+
+            <p className="text-sm text-stone-700 leading-relaxed whitespace-pre-line">
+              {event.description}
+            </p>
 
             {/* Tags */}
-            <div className="pt-4 border-t border-[#F2EFE8] flex items-center gap-2 flex-wrap">
+            <div className="pt-4 border-t border-stone-200 flex items-center gap-2 flex-wrap">
+
               <span className="text-xs font-semibold text-stone-500">
                 Focus Areas:
               </span>
-              {event?.tags?.map((t, i) => (
+
+              {event.tags?.map((tag, index) => (
                 <span
-                  key={i}
-                  className="text-xs font-medium text-stone-600 bg-stone-100 px-2.5 py-1 rounded-lg"
+                  key={index}
+                  className="text-xs font-medium text-stone-600 bg-stone-100 px-3 py-1 rounded-lg"
                 >
-                  #{t}
+                  #{tag}
                 </span>
               ))}
+
             </div>
           </section>
 
-          {/* Venue & Location details */}
-          <section className="bg-white rounded-3xl border border-[#EBE8DF] p-6 sm:p-8 shadow-subtle space-y-4">
-            <h3 className="text-lg font-bold text-stone-900">Venue & Access</h3>
-            <div className="bg-[#FAF9F5] rounded-2xl p-4 border border-[#EAE7DC] flex items-start gap-3">
-              <div className="w-10 h-10 rounded-xl bg-orange-100 text-[#C2410C] flex items-center justify-center shrink-0 text-lg">
-                <MapPin />
-              </div>
+          {/* Venue */}
+          <section className="bg-white rounded-3xl border border-stone-200 p-6 sm:p-8 space-y-4">
+
+            <h3 className="text-lg font-bold text-stone-900">
+              Venue & Access
+            </h3>
+
+            <div className="bg-stone-50 rounded-2xl p-4 border border-stone-200 flex items-start gap-3">
+
+              <MapPin className="w-6 h-6 text-orange-600" />
+
               <div>
                 <p className="font-bold text-sm text-stone-900">
-                  {event?.venue}
+                  {event.venue}
                 </p>
-                <p className="text-xs text-stone-600 mt-0.5">{event?.city}</p>
+
+                <p className="text-xs text-stone-600 mt-1">
+                  {event.city}
+                </p>
               </div>
+
             </div>
           </section>
 
-          {/* Organizer Dossier */}
-          <section className="bg-white rounded-3xl border border-[#EBE8DF] p-6 sm:p-8 shadow-subtle space-y-4">
+          {/* Organizer */}
+          <section className="bg-white rounded-3xl border border-stone-200 p-6 sm:p-8 space-y-4">
+
             <h3 className="text-lg font-bold text-stone-900">
               Curated & Hosted by
             </h3>
+
             <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
+
               <img
                 src={event.organizer?.avatar}
-                alt={event.organizer?.name}
-                className="w-14 h-14 rounded-2xl object-cover border border-[#DDD9CE]"
+                alt={event.organizer?.name || "Organizer"}
+                className="w-14 h-14 rounded-2xl object-cover border border-stone-200"
               />
-              <div className="space-y-1 flex-1">
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2">
-                    <Link
-                      to="/profile"
-                      className="font-bold text-base text-stone-900 hover:text-[#E65100] transition-colors"
-                    >
-                      {event.organizer?.name}
-                    </Link>
-                    <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded bg-stone-100 text-stone-700">
-                      Organizer
-                    </span>
-                  </div>
 
-                  <Link to="/profile">
-                    <button
-                      type="button"
-                      className="inline-flex items-center justify-center font-medium border border-[#CCC8BA] bg-transparent hover:bg-[#F2F1EC] text-[#222] rounded-lg text-xs h-8 px-3"
-                    >
-                      View Profile
-                    </button>
+              <div className="space-y-1 flex-1">
+
+                <div className="flex items-center gap-2 flex-wrap">
+
+                  <Link
+                    to="/profile"
+                    className="font-bold text-base text-stone-900 hover:text-orange-600"
+                  >
+                    {event.organizer?.name}
                   </Link>
+
+                  <span className="text-[10px] uppercase font-bold px-2 py-1 rounded bg-stone-100">
+                    Organizer
+                  </span>
+
                 </div>
-                <p className="text-xs font-medium text-[#C2410C]">
+
+                <p className="text-xs font-medium text-orange-700">
                   {event.organizer?.organization}
                 </p>
-                <p className="text-xs text-stone-600 leading-relaxed pt-1">
+
+                <p className="text-xs text-stone-600 leading-relaxed">
                   {event.organizer?.bio}
                 </p>
+
               </div>
             </div>
           </section>
 
-          {/* Reviews section */}
+          {/* Reviews */}
           <EventReviewSection
             reviews={reviews}
             averageRating={event.averageRating}
             numReviews={event.numReviews}
           />
+
         </div>
 
-        {/* Right Column: Sticky Booking Ticket Card */}
-        <div className="sticky top-24 space-y-4">
-          <div className="bg-white rounded-3xl border border-[#EBE8DF] p-6 sm:p-7 shadow-elevated space-y-6">
-            <div className="flex items-baseline justify-between pb-4 border-b border-[#F2EFE8]">
+        {/* Right Side Booking Card */}
+        <div className="sticky top-24">
+
+          <div className="bg-white rounded-3xl border border-stone-200 p-6 sm:p-7 shadow-lg space-y-6">
+
+            {/* Price */}
+            <div className="flex items-baseline justify-between pb-4 border-b border-stone-200">
+
               <div>
-                <span className="text-[10px] uppercase font-bold tracking-wider text-stone-400">
+                <span className="text-xs uppercase font-bold text-stone-400">
                   Entry Pass
                 </span>
-                <div className="text-3xl font-extrabold text-stone-900 mt-0.5">
+
+                <div className="text-3xl font-extrabold text-stone-900 mt-1">
                   {formatPrice(event.price, event.currency)}
                 </div>
               </div>
 
-              <div className="text-right">
-                <span className="text-xs font-semibold px-2.5 py-1 bg-stone-100 text-stone-700 rounded-lg">
-                  {getDaysRemaining(event.startDate)}
-                </span>
-              </div>
-            </div>
-            {/* Capacity status */}
-            <div className="space-y-2">
-              <div className="flex justify-between text-xs text-stone-600">
-                <span className="flex items-center gap-1.5 font-medium">
-                  <span>
-                    <Users className="w-4 h-4" />
-                  </span>{" "}
-                  Capacity
-                </span>
-                <span className="font-bold text-stone-900">
-                  {event.registeredCount} of {event.capacity} seats filled
-                </span>
-              </div>
-              <div className="w-full h-2 bg-stone-100 rounded-full overflow-hidden">
-                <div
-                  className={`h-full bg-[#E65100] rounded-full transition-all`}
-                  style={{
-                    width: `${Math.round((event?.registeredCount / event?.capacity) * 100)}%`,
-                  }}
-                />
-              </div>
-              <p className="text-[11px] text-stone-400 text-right">
-                {event.capacity - event.registeredCount} seats remaining
-              </p>
+              <span className="text-xs font-semibold px-3 py-2 bg-stone-100 text-stone-700 rounded-lg">
+                {getDaysRemaining(event.startDate)}
+              </span>
+
             </div>
 
-            {/* Action Buttons */}
-            <div className="space-y-2.5 pt-2">
+            {/* Capacity */}
+            <div className="space-y-2">
+
+              <div className="flex justify-between text-xs text-stone-600">
+
+                <span className="flex items-center gap-2 font-medium">
+                  <Users className="w-4 h-4" />
+                  Capacity
+                </span>
+
+                <span className="font-bold text-stone-900">
+                  {event.registeredCount || 0} of {event.capacity || 0} seats filled
+                </span>
+
+              </div>
+
+              <div className="w-full h-2 bg-stone-100 rounded-full overflow-hidden">
+
+                <div
+                  className="h-full bg-orange-600 rounded-full"
+                  style={{
+                    width: `${
+                      event.capacity
+                        ? Math.min(
+                            100,
+                            Math.round(
+                              ((event.registeredCount || 0) /
+                                event.capacity) *
+                                100
+                            )
+                          )
+                        : 0
+                    }%`,
+                  }}
+                />
+
+              </div>
+
+              <p className="text-[11px] text-stone-400 text-right">
+                {Math.max(
+                  0,
+                  (event.capacity || 0) - (event.registeredCount || 0)
+                )}{" "}
+                seats remaining
+              </p>
+
+            </div>
+
+            {/* Buttons */}
+            <div className="space-y-3 pt-2">
+
               <button
                 type="button"
-                className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl font-medium bg-[#E65100] text-white hover:bg-[#D84315] w-full py-3.5 text-base shadow-elevated"
+                onClick={() => toast.info("Booking functionality abhi connect nahi hai.")}
+                className="w-full rounded-xl font-semibold bg-orange-600 text-white hover:bg-orange-700 py-3.5"
               >
                 Reserve Passes
               </button>
 
               <button
                 type="button"
-                className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl text-sm font-medium h-10 px-4 py-2 border border-[#CCC8BA] bg-transparent hover:bg-[#F2F1EC] text-[#222] w-full"
+                onClick={() => toast.info("Schedule functionality abhi connect nahi hai.")}
+                className="w-full flex items-center justify-center gap-2 rounded-xl border border-stone-300 py-3 text-sm font-medium hover:bg-stone-100"
               >
-                <span>
-                  <Calendar className="w-4 h-4" />
-                </span>{" "}
+                <Calendar className="w-4 h-4" />
                 Add to My Schedule
               </button>
+
             </div>
 
-            {/* Trust points */}
-            <div className="pt-4 border-t border-[#F2EFE8] space-y-2 text-[11px] text-stone-500">
+            {/* Trust Points */}
+            <div className="pt-4 border-t border-stone-200 space-y-3 text-[11px] text-stone-500">
+
               <div className="flex items-center gap-2">
-                <span className="text-emerald-600">
-                  <ShieldCheck className="w-4 h-4" />
-                </span>
-                <span>
-                  Verified organizer & authentic attendee review policy
-                </span>
+                <ShieldCheck className="w-4 h-4 text-green-600" />
+                Verified organizer
               </div>
+
               <div className="flex items-center gap-2">
-                <span className="text-stone-400">
-                  <Check className="w-4 h-4" />
-                </span>
-                <span>Digital ticket QR sent to your email instantly</span>
+                <Check className="w-4 h-4 text-stone-500" />
+                Digital ticket information
               </div>
+
             </div>
+
           </div>
         </div>
+
       </div>
     </div>
   );

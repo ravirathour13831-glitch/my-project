@@ -31,8 +31,6 @@ export default function FavoritesPage() {
                 dispatch(clearFavorties())
                 toast.info("Saved collection cleared")
               }
-
-              
             }}
           >
             Clear All

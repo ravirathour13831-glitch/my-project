@@ -2,7 +2,8 @@ import React, { useState } from 'react';
 
 function StarRating() {
 
-    const [rating, setRating] = useState(0);
+    const [rating, setRating] = useState(null);
+    console.log(rating)
 
     return (
         <div>
@@ -12,6 +13,7 @@ function StarRating() {
                 <span
                     key={star}
                     onClick={() => setRating(star)}
+                    
                     style={{
                         fontSize: "40px",
                         cursor: "pointer",

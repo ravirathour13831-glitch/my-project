@@ -1,9 +1,10 @@
 
-import React, { useState } from "react";
+import React, {useState } from "react";
 import { Toaster, toast } from "sonner";
 import Useref from "./components/Useref";
 import Carousel from "./components/Carousel";
 import StarRating from "./components/StarRating";
+import Component from "./components/component";
 
 // Notification functions
 function showSuccess() {
@@ -51,7 +52,7 @@ function App() {
   return (
     <>
       {/* Notification */}
-      <Toaster position="top-right" richColors />
+      <Toaster position="bottom-left" richColors />
 
       <div style={{ padding: "30px" }}>
 
@@ -105,6 +106,7 @@ function App() {
       <Useref/>
       <Carousel/>
       <StarRating/>
+      <Component/>
 
     </>
   );
