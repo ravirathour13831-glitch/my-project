@@ -27,6 +27,19 @@ console.log(name)
 console.log(price)
 console.log(role)
 
+class Student {
+    constructor(name, rno, cgp) {
+        this.name = name;
+        this.rno = rno;
+        this.cgp = cgp;
+    }
+}
+
+const x = new Student("Ravi", 132, 6.5);
+
+console.log(x.name);
+console.log(x.rno);
+console.log(x.cgp);
 
 
 

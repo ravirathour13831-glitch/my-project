@@ -1,9 +1,11 @@
 
 import { NavLink } from "react-router-dom";
 import { useSelector } from "react-redux";
+import { Link } from "react-router-dom";
 
 function Navbar() {
   const cartItems = useSelector((state) => state.cart.value);
+  const arr = []
 
   return (
     <nav className="navbar">
@@ -18,6 +20,9 @@ function Navbar() {
         <NavLink to="/cart">My Cart</NavLink>
         <a href="#about">About</a>
         <a href="#contact">Contact</a>
+        <Link to = "/cartoon"> Cartoon</Link>
+
+        
       </div>
 
       <div className="nav-right">

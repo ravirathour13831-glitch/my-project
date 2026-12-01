@@ -1,0 +1,241 @@
+* { 
+  margin: 0; 
+  padding: 0; 
+  box-sizing: border-box; 
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+}
+
+body {
+  background: #0f0c29;
+}
+
+.main-bg {
+  min-height: 100vh;
+  background: #0f0c29;
+  background: linear-gradient(45deg, #0f0c29, #302b63, #24243e, #ff0080, #7928ca);
+  background-size: 400% 400%;
+  animation: bgMove 10s ease infinite;
+  padding: 30px 20px;
+  position: relative;
+  overflow-x: hidden;
+  color: white;
+}
+
+@keyframes bgMove {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+.glow-ball { 
+  position: fixed; 
+  width: 300px; 
+  height: 300px; 
+  border-radius: 50%; 
+  filter: blur(80px); 
+  opacity: 0.6; 
+  z-index: 0; 
+  pointer-events: none;
+}
+.ball1 { background: #ff0080; top: -50px; left: -50px; animation: float 6s ease-in-out infinite; }
+.ball2 { background: #00ffff; bottom: -50px; right: -50px; animation: float 8s ease-in-out infinite; }
+
+@keyframes float { 
+  0%,100% { transform: translateY(0); } 
+  50% { transform: translateY(-40px); } 
+}
+
+.logo {
+  text-align: center; 
+  font-size: 55px; 
+  font-weight: 900;
+  text-shadow: 0 0 20px #ff0080, 0 0 40px #00ffff;
+  letter-spacing: 2px; 
+  position: relative; 
+  z-index: 1;
+  line-height: 1.1;
+}
+.logo span { 
+  color: #00ffff; 
+  -webkit-text-stroke: 1px white; 
+}
+
+.tagline { 
+  text-align: center; 
+  margin: 10px 0 25px; 
+  opacity: 0.9; 
+  font-size: 16px; 
+  position: relative;
+  z-index: 1;
+}
+
+.crazy-search {
+  display: block; 
+  width: min(600px, 90%); 
+  margin: 0 auto 35px;
+  padding: 16px 22px; 
+  border-radius: 50px; 
+  border: 2px solid #ff0080;
+  background: rgba(255,255,255,0.15); 
+  backdrop-filter: blur(10px);
+  color: white; 
+  font-size: 17px; 
+  outline: none;
+  box-shadow: 0 0 25px #ff008080; 
+  position: relative; 
+  z-index: 1;
+}
+.crazy-search::placeholder { color: #ddd; }
+.crazy-search:focus { 
+  border-color: #00ffff; 
+  box-shadow: 0 0 35px #00ffff; 
+  transform: scale(1.03); 
+  transition: 0.3s; 
+}
+
+.grid {
+  display: grid; 
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 25px; 
+  position: relative; 
+  z-index: 1;
+}
+
+.card {
+  background: rgba(255,255,255,0.12);
+  backdrop-filter: blur(15px);
+  border: 1px solid rgba(255,255,255,0.3);
+  border-radius: 20px; 
+  padding: 12px;
+  transition: 0.3s; 
+  cursor: pointer; 
+  overflow: hidden;
+}
+.card:hover {
+  transform: translateY(-12px) rotate(-1deg) scale(1.03);
+  box-shadow: 0 20px 40px rgba(255,0,128,0.5);
+  border-color: #00ffff;
+}
+
+.img-box { 
+  position: relative; 
+  border-radius: 15px; 
+  overflow: hidden; 
+}
+.img-box img { 
+  width: 100%; 
+  height: 300px; 
+  object-fit: cover; 
+  display: block; 
+  transition: 0.4s;
+}
+.card:hover .img-box img { transform: scale(1.1); }
+
+.rating {
+  position: absolute; 
+  top: 10px; 
+  right: 10px;
+  background: #ffcc00; 
+  color: black; 
+  font-weight: 800;
+  padding: 5px 10px; 
+  border-radius: 20px; 
+  font-size: 13px;
+}
+
+.card h3 { 
+  margin: 12px 0 4px; 
+  font-size: 19px; 
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.genre { 
+  font-size: 13px; 
+  opacity: 0.7; 
+  margin-bottom: 10px; 
+  min-height: 18px;
+}
+
+.crazy-btn {
+  width: 100%; 
+  padding: 11px; 
+  border: none; 
+  border-radius: 12px;
+  background: linear-gradient(90deg, #ff0080, #7928ca, #00ffff);
+  background-size: 200% 200%; 
+  color: white; 
+  font-weight: 800; 
+  font-size: 15px; 
+  cursor: pointer;
+  animation: bgMove 3s linear infinite;
+  display: block;
+  text-align: center;
+  text-decoration: none;
+}
+.crazy-btn:hover { 
+  transform: scale(1.05); 
+  box-shadow: 0 0 20px #ff0080; 
+}
+
+.no-img { 
+  height: 300px; 
+  display: flex; 
+  align-items: center; 
+  justify-content: center; 
+  background: #333; 
+  color: #aaa;
+  font-size: 16px;
+}
+
+/* --- TRAILER POPUP WALA CSS --- */
+.popup {
+  position: fixed; 
+  top: 0; 
+  left: 0; 
+  width: 100%; 
+  height: 100%;
+  background: rgba(0,0,0,0.85); 
+  display: flex; 
+  align-items: center; 
+  justify-content: center; 
+  z-index: 999; 
+  padding: 15px;
+  backdrop-filter: blur(5px);
+}
+.popup-box {
+  background: #1a1a2e; 
+  width: min(700px, 95%); 
+  padding: 20px; 
+  border-radius: 20px;
+  border: 2px solid #ff0080; 
+  box-shadow: 0 0 40px #ff0080;
+  max-height: 90vh;
+  overflow-y: auto;
+  color: white;
+}
+.popup-box h2 {
+  font-size: 22px;
+  margin-bottom: 5px;
+  padding-right: 90px;
+}
+.close { 
+  float: right; 
+  background: red; 
+  color: white; 
+  border: none; 
+  padding: 8px 14px; 
+  border-radius: 10px; 
+  cursor: pointer; 
+  font-weight: 700;
+}
+.close:hover { background: darkred; }
+
+/* --- MOBILE KE LIYE --- */
+@media (max-width: 600px) {
+  .logo { font-size: 34px; }
+  .img-box img, .no-img { height: 260px; }
+  .grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .card { padding: 8px; }
+  .card h3 { font-size: 15px; }
+}
