@@ -1,6 +1,9 @@
  import {useSelector,useDispatch} from "react-redux"
 import { clearItem } from "../redux/slice";
+import { useParams } from "react-router-dom";
 function Cart() {
+  const {fname} = useParams()
+  console.log(fname)
     const selector = useSelector((e)=>e.cart.value)
     console.log(selector)
   const dispatch= useDispatch();
@@ -25,6 +28,7 @@ function Cart() {
 >
   Clear Item
 </button>
+<div><h3>{fname}</h3></div>
     </div>
   );
 }

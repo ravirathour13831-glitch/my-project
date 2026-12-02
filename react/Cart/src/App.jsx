@@ -4,8 +4,8 @@ import "./App.css";
 import Navbar from "./components/Navbar";
 import Product from "./components/Product";
 import Cart from "./components/Cart";
-import { useDispatch } from "react-redux";
 import Cartoon from "./components/Cartoon";
+import About from "./components/About";
 
 function App() {
   return (
@@ -14,8 +14,9 @@ function App() {
 
       <Routes>
         <Route path="/" element={<Product />} />
-        <Route path="/cart" element={<Cart />} />
-        <Route path="/cartoon" element ={ <Cartoon/>}/>
+        <Route path="/cart/:fname?" element={<Cart />} />
+        <Route path="/cartoon" element={<Cartoon />} />
+        <Route path="/about/:name?" element={<About />} />
       </Routes>
     </>
   );

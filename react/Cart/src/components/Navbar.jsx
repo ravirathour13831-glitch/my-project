@@ -18,7 +18,7 @@ function Navbar() {
         <NavLink to="/" end>Home</NavLink>
         <NavLink to="/">Products</NavLink>
         <NavLink to="/cart">My Cart</NavLink>
-        <a href="#about">About</a>
+       <NavLink to="/about">About</NavLink>
         <a href="#contact">Contact</a>
         <Link to = "/cartoon"> Cartoon</Link>
 

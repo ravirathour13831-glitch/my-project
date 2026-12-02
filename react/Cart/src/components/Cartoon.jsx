@@ -10,7 +10,7 @@ function Cartoon() {
 
   const { ref, inView } = useInView({
     triggerOnce: true,
-    threshold: 0.2,
+    threshold: 0.9,
   });
 
   useEffect(() => {
@@ -22,6 +22,7 @@ function Cartoon() {
       const data = await response.json();
 
       setCartoons(data.response.docs);
+      console.log(data)
     }
 
     fetchCartoons();
@@ -36,6 +37,7 @@ function Cartoon() {
       ) : (
         <div ref={ref}>
           {inView &&
+          
             cartoons.map((item) => (
               <div
                 key={item.identifier}

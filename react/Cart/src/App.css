@@ -348,5 +348,63 @@ body {
     margin: 20px 12px;
   }
 }
+.crazy-btn {
+  position: relative;
+  padding: 16px 40px;
+  border: none;
+  border-radius: 50px;
+
+  background: linear-gradient(
+    45deg,
+    #7b2ff7,
+    #f107a3,
+    #ff4d00
+  );
+
+  color: white;
+  font-size: 18px;
+  font-weight: bold;
+  letter-spacing: 2px;
+
+  cursor: pointer;
+
+  box-shadow:
+    0 0 10px #f107a3,
+    0 0 25px #7b2ff7,
+    0 0 45px #f107a3;
+
+  transition: all 0.4s ease;
+  overflow: hidden;
+}
+
+/* Hover Effect */
+.crazy-btn:hover {
+  transform: translateY(-6px) scale(1.08);
+
+  box-shadow:
+    0 0 15px #f107a3,
+    0 0 35px #7b2ff7,
+    0 0 65px #f107a3;
+}
+
+/* Click Effect */
+.crazy-btn:active {
+  transform: scale(0.92);
+}
+
+/* Animation */
+.crazy-btn {
+  animation: neonPulse 2s infinite alternate;
+}
+
+@keyframes neonPulse {
+  from {
+    filter: brightness(1);
+  }
+
+  to {
+    filter: brightness(1.4);
+  }
+}
 
 
