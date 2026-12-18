@@ -1,4 +1,5 @@
 const fs = require("fs/promises");
+const { create } = require("node:vfs");
 //this is a callback fuction 
 // fs.writeFile("hello.txt", "i am ravi", (err) => {
 
@@ -107,7 +108,7 @@ async function deleteFile() {
 
 deleteFile();
 
-async function create(params) {
+async function createFolder(params) {
     await fs.mkdir("ravi" )
        try {
         await fs.mkdir("students");
@@ -118,4 +119,12 @@ async function create(params) {
     }
     
 }
-// create();
+// createFolder();
+
+
+const path = require("path")
+console.log(path.join("data", "user.json"))//yaha mere ko data folder ke ander user.json ki file dega 
+console.log(path.resolve("data", "user.json"))
+
+
+
