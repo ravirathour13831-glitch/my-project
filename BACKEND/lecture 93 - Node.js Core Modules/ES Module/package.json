@@ -1,0 +1,13 @@
+{
+  "name": "my-first-project",
+  "version": "1.0.0",
+  "description": "",
+  "license": "ISC",
+  "author": "ravi",
+  "type": "module",
+  "main": "lecture 92 - intro to node.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": []
+}
