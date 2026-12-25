@@ -1,13 +1,15 @@
 
 import express from "express";
-import cors from "cors";
+// import cors from "cors";
 import products from "./products.json" with { type: "json" };
 
 const app = express();
+// app.use(express.text())
+app.use(express.json())
 
 // Middleware
-app.use(cors());
-app.use(express.json());
+// app.use(cors());
+// app.use(express.json());
 
 // Students data
 const students = [
@@ -43,6 +45,29 @@ app.get("/contact", (req, res) => {
     res.status(200).send("Contact me");
 });
 
+
+// Get student by ID
+app.get("/students/:id", (req, res) => {
+
+    const { id } = req.params;
+
+    const student = students.find((std) => std.id === id);
+
+    if (!student) {
+        return res.status(404).json({
+            message: "Student not found"
+        });
+    }
+
+    res.status(200).json(student);
+});
+// Get all students
+
+app.get("/students", (req, res) => {
+    res.status(200).json(students);
+});
+
+
 // Get products with search
 app.get("/products", (req, res) => {
 
@@ -65,26 +90,31 @@ app.get("/products", (req, res) => {
     res.status(200).json(result);
 });
 
-// Get all students
-app.get("/students", (req, res) => {
-    res.status(200).json(students);
-});
+app.post("/products" , (req,res) => {
+    // console.log(req.body)
+    const{name ,category, price,image } = req.body;
+    let newid = products.length +1;
+    let newproduct = {
+        id : newid,
+        name,
+        price, 
+        category,
+        image,
+        rating :0,
+    };
+    products.push(newproduct);
 
-// Get student by ID
-app.get("/students/:id", (req, res) => {
+    res.status(201).json({
+    data:newproduct,
+    massage:"product created successfully",
+})
 
-    const { id } = req.params;
 
-    const student = students.find((std) => std.id === id);
+        
 
-    if (!student) {
-        return res.status(404).json({
-            message: "Student not found"
-        });
-    }
+} )
 
-    res.status(200).json(student);
-});
+
 
 // Start server
 app.listen(3000, () => {
