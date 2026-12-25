@@ -1,0 +1,42 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>My Products</title>
+</head>
+<body>
+
+    <h1>My Products</h1>
+
+    <div id="products"></div>
+
+    <script>
+        async function getProducts() {
+            const response = await fetch(
+                "http://localhost:3000/products"
+            );
+
+            const products = await response.json();
+
+            document.getElementById("products").innerHTML =
+                products.map((product) => `
+                    <div>
+                        <img
+                            src="${product.image}"
+                            alt="${product.name}"
+                            width="200"
+                        />
+
+                        <h2>${product.name}</h2>
+                        <p>Price: ₹${product.price}</p>
+                        <p>Rating: ⭐ ${product.rating}</p>
+                    </div>
+                `).join("");
+        }
+
+        getProducts();
+    </script>
+
+</body>
+</html>

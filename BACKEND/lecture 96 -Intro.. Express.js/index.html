@@ -1,0 +1,48 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Send Data</title>
+</head>
+<body>
+
+    <h2>Registration Form</h2>
+
+    <form id="myForm">
+
+        <input type="text" id="name" placeholder="Enter Name">
+
+        <input type="number" id="age" placeholder="Enter Age">
+
+        <button type="submit">Send Data</button>
+
+    </form>
+
+    <script>
+
+        document.getElementById("myForm")
+        .addEventListener("submit", async (e) => {
+
+            e.preventDefault();
+
+            const name = document.getElementById("name").value;
+            const age = document.getElementById("age").value;
+
+            const data = `Name: ${name}, Age: ${age}`;
+
+            const response = await fetch("http://localhost:3000", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "text/plain"
+                },
+                body: data
+            });
+
+            console.log(await response.text());
+
+        });
+
+    </script>
+
+</body>
+</html>
